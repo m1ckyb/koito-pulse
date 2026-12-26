@@ -521,11 +521,36 @@ func TestLoginGate(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "ネクライトーキー", artist.Name)
 
+	req, err = http.NewRequest("GET", host()+"/apis/web/v1/config", nil)
+	require.NoError(t, err)
+	resp, err = http.DefaultClient.Do(req)
+	assert.NoError(t, err)
+	assert.Equal(t, 200, resp.StatusCode)
+	var cfgResp handlers.ServerConfig
+	err = json.NewDecoder(resp.Body).Decode(&cfgResp)
+	require.NoError(t, err)
+	assert.False(t, cfgResp.LoginGate)
+
 	cfg.SetLoginGate(true)
+
+	req, err = http.NewRequest("GET", host()+"/apis/web/v1/config", nil)
+	require.NoError(t, err)
+	resp, err = http.DefaultClient.Do(req)
+	assert.NoError(t, err)
+	assert.Equal(t, 200, resp.StatusCode)
+	err = json.NewDecoder(resp.Body).Decode(&cfgResp)
+	require.NoError(t, err)
+	assert.True(t, cfgResp.LoginGate)
 
 	req, err = http.NewRequest("GET", host()+"/apis/web/v1/artist/3", nil)
 	require.NoError(t, err)
 	// req.Header.Add("Authorization", "Token "+apikey)
+	resp, err = http.DefaultClient.Do(req)
+	assert.NoError(t, err)
+	assert.Equal(t, 401, resp.StatusCode)
+
+	req, err = http.NewRequest("GET", host()+"/image/00000000-0000-0000-0000-000000000000/small", nil)
+	require.NoError(t, err)
 	resp, err = http.DefaultClient.Do(req)
 	assert.NoError(t, err)
 	assert.Equal(t, 401, resp.StatusCode)

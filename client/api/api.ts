@@ -473,6 +473,7 @@ type ApiError = {
 };
 type Config = {
   default_theme: string;
+  login_gate: boolean;
 };
 type LovedTrack = {
   track: SimpleTrack;

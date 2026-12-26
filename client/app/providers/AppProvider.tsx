@@ -12,6 +12,7 @@ function isNewerVersion(current: string, latest: string): boolean {
 
 interface AppContextType {
   user: User | null | undefined;
+  loginGate: boolean;
   configurableHomeActivity: boolean;
   homeItems: number;
   defaultTheme: string;
@@ -35,6 +36,7 @@ export const useAppContext = () => {
 
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null | undefined>(undefined);
+  const [loginGate, setLoginGate] = useState<boolean>(false);
   const [defaultTheme, setDefaultTheme] = useState<string | undefined>(
     undefined,
   );
@@ -65,14 +67,27 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
     setConfigurableHomeActivity(true);
     setHomeItems(12);
 
-    getCfg().then((cfg) => {
-      console.log(cfg);
-      if (cfg.default_theme !== "") {
-        setDefaultTheme(cfg.default_theme);
-      } else {
+    getCfg()
+      .then((cfg) => {
+        setLoginGate(Boolean(cfg.login_gate));
+        if (cfg.default_theme !== "") {
+          setDefaultTheme(cfg.default_theme);
+        } else {
+          setDefaultTheme("yuu");
+        }
+      })
+      .catch(() => {
         setDefaultTheme("yuu");
-      }
-    });
+      });
+  }, []);
+
+  useEffect(() => {
+    if (user === undefined || defaultTheme === undefined) {
+      return;
+    }
+    if (loginGate && !user) {
+      return;
+    }
 
     fetch("/apis/web/v1/first-activity")
       .then((r) => r.json())
@@ -82,7 +97,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [user, defaultTheme, loginGate]);
 
   useEffect(() => {
     fetch("https://api.github.com/repos/gabehf/koito/releases/latest")
@@ -100,6 +115,7 @@ export const AppProvider = ({ children }: { children: React.ReactNode }) => {
 
   const contextValue: AppContextType = {
     user,
+    loginGate,
     configurableHomeActivity,
     homeItems,
     defaultTheme,

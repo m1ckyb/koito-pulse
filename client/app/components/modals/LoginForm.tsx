@@ -3,7 +3,11 @@ import { useEffect, useState } from "react";
 import { AsyncButton } from "../AsyncButton";
 import SubHeader from "../primitives/SubHeader";
 
-export default function LoginForm() {
+interface LoginFormProps {
+  description?: string;
+}
+
+export default function LoginForm({ description }: LoginFormProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [username, setUsername] = useState("");
@@ -12,17 +16,18 @@ export default function LoginForm() {
 
   const loginHandler = () => {
     if (username && password) {
+      setError("");
       setLoading(true);
       login(username, password, remember)
         .then((r) => {
           if (r.status >= 200 && r.status < 300) {
             window.location.reload();
           } else {
-            r.json().then((r) => setError(r.error));
+            r.json().then((body) => setError(body.error));
           }
         })
-        .catch((err) => setError(err));
-      setLoading(false);
+        .catch((err) => setError(String(err)))
+        .finally(() => setLoading(false));
     } else if (username || password) {
       setError("username and password are required");
     }
@@ -32,10 +37,16 @@ export default function LoginForm() {
     <>
       <SubHeader>Log In</SubHeader>
       <div className="flex flex-col items-center gap-4 w-full">
-        <p>
-          Logging in gives you access to <strong>admin tools</strong>, such as
-          updating images, merging items, deleting items, and more.
-        </p>
+        {description ? (
+          <p className="text-center text-(--color-fg-secondary)">
+            {description}
+          </p>
+        ) : (
+          <p>
+            Logging in gives you access to <strong>admin tools</strong>, such as
+            updating images, merging items, deleting items, and more.
+          </p>
+        )}
         <form
           action="#"
           className="flex flex-col items-center gap-4 w-3/4"
@@ -62,7 +73,7 @@ export default function LoginForm() {
               id="koito-remember"
               onChange={() => setRemember(!remember)}
             />
-            <label htmlFor="kotio-remember">Remember me</label>
+            <label htmlFor="koito-remember">Remember me</label>
           </div>
           <AsyncButton loading={loading} onClick={loginHandler}>
             Login

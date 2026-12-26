@@ -17,6 +17,7 @@ import { ThemeProvider } from "./providers/ThemeProvider";
 import Sidebar from "./components/sidebar/Sidebar";
 import Footer from "./components/Footer";
 import { AppProvider } from "./providers/AppProvider";
+import { LoginGateGuard } from "./components/LoginGate";
 import { initTimezoneCookie } from "./tz";
 import { notFoundImage, siteTitle } from "~/branding";
 
@@ -92,19 +93,21 @@ export default function App() {
     <>
       <AppProvider>
         <ThemeProvider>
-          <QueryClientProvider client={queryClient}>
-            {bare ? (
-              <Outlet />
-            ) : (
-              <div className="flex-col flex sm:flex-row">
-                <Sidebar />
-                <div className="flex flex-col items-center mx-auto w-full ml-0 sm:ml-[58px]">
-                  <Outlet />
-                  <Footer />
+          <LoginGateGuard>
+            <QueryClientProvider client={queryClient}>
+              {bare ? (
+                <Outlet />
+              ) : (
+                <div className="flex-col flex sm:flex-row">
+                  <Sidebar />
+                  <div className="flex flex-col items-center mx-auto w-full ml-0 sm:ml-[58px]">
+                    <Outlet />
+                    <Footer />
+                  </div>
                 </div>
-              </div>
-            )}
-          </QueryClientProvider>
+              )}
+            </QueryClientProvider>
+          </LoginGateGuard>
         </ThemeProvider>
       </AppProvider>
     </>
@@ -137,27 +140,29 @@ export function ErrorBoundary() {
   return (
     <AppProvider>
       <ThemeProvider>
-        <title>{title}</title>
-        <Sidebar />
-        <div className="flex">
-          <div className="w-full flex flex-col">
-            <main className="pt-16 p-4 w-4/5 min-w-[350px] mx-auto flex-grow">
-              <div className="md:flex gap-4">
-                <img className="w-[200px] rounded mb-3" src={notFoundImage} alt="" />
-                <div>
-                  <h1>{message}</h1>
-                  <p>{details}</p>
+        <LoginGateGuard>
+          <title>{title}</title>
+          <Sidebar />
+          <div className="flex">
+            <div className="w-full flex flex-col">
+              <main className="pt-16 p-4 w-4/5 min-w-[350px] mx-auto flex-grow">
+                <div className="md:flex gap-4">
+                  <img className="w-[200px] rounded mb-3" src={notFoundImage} alt="" />
+                  <div>
+                    <h1>{message}</h1>
+                    <p>{details}</p>
+                  </div>
                 </div>
-              </div>
-              {stack && (
-                <pre className="w-full p-4 overflow-x-auto">
-                  <code>{stack}</code>
-                </pre>
-              )}
-            </main>
-            <Footer />
+                {stack && (
+                  <pre className="w-full p-4 overflow-x-auto">
+                    <code>{stack}</code>
+                  </pre>
+                )}
+              </main>
+              <Footer />
+            </div>
           </div>
-        </div>
+        </LoginGateGuard>
       </ThemeProvider>
     </AppProvider>
   );

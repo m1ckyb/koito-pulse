@@ -36,8 +36,10 @@ func bindRoutes(
 	}
 	r.Use(chimiddleware.GetHead)
 
-	r.With(chimiddleware.RequestSize(5<<20)).
-		Get("/image/{image_id}/{filename}", handlers.ImageHandler(db))
+	r.With(
+		middleware.Authenticate(db, middleware.AuthModeLoginGate),
+		chimiddleware.RequestSize(5<<20),
+	).Get("/image/{image_id}/{filename}", handlers.ImageHandler(db))
 
 	r.Route("/apis/web/v1", func(r chi.Router) {
 		r.Get("/config", handlers.GetCfgHandler())
