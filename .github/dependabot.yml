@@ -1,4 +1,4 @@
-# Dependabot for the koito-spin fork.
+# Dependabot for the Koito Pulse fork.
 #
 # This fork follows upstream (gabehf/Koito) for routine dependency bumps, so version
 # updates are off (open-pull-requests-limit: 0). Security updates stay on, grouped so each
@@ -10,7 +10,7 @@ version: 2
 updates:
   - package-ecosystem: gomod
     directory: /
-    target-branch: spin
+    target-branch: pulse
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
@@ -21,7 +21,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /client
-    target-branch: spin
+    target-branch: pulse
     schedule:
       interval: weekly
     open-pull-requests-limit: 0
@@ -32,7 +32,7 @@ updates:
 
   - package-ecosystem: npm
     directory: /docs
-    target-branch: spin
+    target-branch: pulse
     schedule:
       interval: weekly
     open-pull-requests-limit: 0

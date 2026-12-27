@@ -1,7 +1,7 @@
 > [!NOTE]
-> **This is a fork of [Koito](https://github.com/gabehf/koito)**, maintained for [spin](https://spin.logicshop.press), a self-hosted listening history site. The original README follows below the line.
+> **Koito Pulse (v0.3.3)** is a fork of [Koito](https://github.com/gabehf/koito) (built on [koito-spin](https://github.com/cooperstlogic/koito-spin)), adding a full login-gate UI (`KOITO_LOGIN_GATE=true`) and updated upstream fixes. The original README follows below the line.
 
-# koito-spin
+# Koito Pulse
 
 ## Why fork
 

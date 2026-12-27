@@ -1,21 +1,21 @@
-# CI for this fork's `spin` branch. Upstream's workflows (test.yml, docker.yml, astro.yml)
+# CI for this fork's `pulse` branch. Upstream's workflows (test.yml, docker.yml, astro.yml)
 # target upstream's `main`; docker.yml and astro.yml are disabled in this repo's settings
 # because they publish Koito's image and docs site.
-name: spin CI
+name: Koito Pulse CI
 
 on:
   push:
-    branches: [spin]
+    branches: [pulse]
     tags: ["v*"]
   pull_request:
-    branches: [spin]
+    branches: [pulse]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: spin-ci-${{ github.ref }}
+  group: pulse-ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -102,7 +102,8 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/spin' }}
+            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/pulse' }}
+            type=raw,value=0.3.3,enable=${{ github.ref == 'refs/heads/pulse' }}
             type=ref,event=branch
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -118,9 +119,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            KOITO_VERSION=${{ steps.meta.outputs.version }}
-            SITE_TITLE=spin
+            KOITO_VERSION=${{ startsWith(github.ref, 'refs/tags/v') && steps.meta.outputs.version || 'v0.3.3' }}
+            SITE_TITLE=Koito Pulse
             SOURCE_URL=https://github.com/${{ github.repository }}
-            BRANDING=spin
           cache-from: type=gha
           cache-to: type=gha,mode=max

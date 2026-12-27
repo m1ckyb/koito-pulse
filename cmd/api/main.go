@@ -9,7 +9,7 @@ import (
 	"github.com/gabehf/koito/engine"
 )
 
-var Version = "dev"
+var Version = "v0.3.3"
 
 func main() {
 	if len(os.Args) > 1 && os.Args[1] == "reset-password" {

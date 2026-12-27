@@ -1,6 +1,6 @@
 {
-  "name": "koito",
-  "version": "dev",
+  "name": "koito-pulse",
+  "version": "0.3.3",
   "private": true,
   "type": "module",
   "scripts": {
