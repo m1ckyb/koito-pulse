@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAppContext } from "~/providers/AppProvider";
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router";
-import { isFork, siteTitle, sourceUrl } from "~/branding";
+import { brandAsset, isFork, siteTitle, sourceUrl } from "~/branding";
 
 type VersionInfo = {
   html_url: string;
@@ -26,10 +26,11 @@ export default function About() {
   return (
     <div>
       <div className="w-full bg p-6 rounded-sm flex flex-col items-center gap-4">
-        <div className="inline-flex items-center">
+        <div className="inline-flex items-center gap-3">
           <img
-            src="/web-app-manifest-192x192.png"
+            src={brandAsset("/web-app-manifest-192x192.png")}
             alt={`${siteTitle} logo`}
+            className="rounded-xl"
             style={{ width: 70 }}
           />
           <h5 className="text-6xl font-semibold">{siteTitle}</h5>

@@ -9,7 +9,7 @@ import {
   type PaginatedResponse,
 } from "api/api";
 import { timeSince } from "~/utils/utils";
-import { siteTitle } from "~/branding";
+import { brandAsset, siteTitle } from "~/branding";
 import { LovedHeart } from "~/components/LoveButton";
 
 // Standalone now playing view for a phone or a spare screen: no sidebar, updates itself.
@@ -89,7 +89,7 @@ export default function NowPlaying() {
 
       <div className="np-layout flex flex-col items-center gap-10 w-full max-w-6xl">
         <div className={`np-cover ${playing ? "is-playing" : ""} ${hasArt ? "" : "no-art"}`}>
-          <img className="np-record" src="/record.svg" alt="" aria-hidden />
+          <img className="np-record" src={brandAsset("/record.svg")} alt="" aria-hidden />
           {hasArt && (
             <img className="np-art" src={art} alt={album?.title ?? track?.title ?? ""} />
           )}

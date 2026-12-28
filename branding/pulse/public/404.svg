@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 200" role="img" aria-label="404 Signal Lost">
+  <defs>
+    <linearGradient id="bg404" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#050812"/>
+    </linearGradient>
+    <linearGradient id="rim404" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#00f0ff"/>
+    </linearGradient>
+    <filter id="glow404" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect x="8" y="8" width="200" height="184" rx="28" fill="url(#bg404)" stroke="url(#rim404)" stroke-width="3"/>
+  <rect x="16" y="16" width="184" height="168" rx="22" fill="none" stroke="#00f0ff" stroke-width="1" opacity="0.35"/>
+  <path
+    d="M28 118 L66 118 L76 96 L86 142 L98 76 L110 130 L120 118 L188 118"
+    fill="none"
+    stroke="#00f0ff"
+    stroke-width="4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    filter="url(#glow404)"
+    opacity="0.85"
+  />
+  <text x="108" y="64" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="36" font-weight="800" fill="#f1f5f9" letter-spacing="4">404</text>
+  <text x="108" y="166" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="#94a3b8" letter-spacing="3">NO SIGNAL</text>
+</svg>

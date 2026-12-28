@@ -185,12 +185,16 @@ func fileServer(r chi.Router, path string, root http.FileSystem) {
 		}
 
 		ext := strings.ToLower(filepath.Ext(filePath))
-		switch ext {
-		case ".js", ".css", ".woff", ".woff2", ".ttf", ".eot",
-			".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico":
+		if strings.HasPrefix(r.URL.Path, "/assets/") {
 			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-		default:
-			w.Header().Set("Cache-Control", "no-cache")
+		} else {
+			switch ext {
+			case ".js", ".css", ".woff", ".woff2", ".ttf", ".eot",
+				".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".ico":
+				w.Header().Set("Cache-Control", "public, max-age=3600")
+			default:
+				w.Header().Set("Cache-Control", "no-cache")
+			}
 		}
 
 		// Serve pre-compressed file if the client accepts gzip and it exists
