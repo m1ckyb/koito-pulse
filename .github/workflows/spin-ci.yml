@@ -35,39 +35,39 @@ jobs:
       - run: go test ./...
 
   docker-build:
-    name: Docker image builds (default and spin branding)
+    name: Docker image builds (default and pulse branding)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # A build with no build args must stay plain Koito; the spin build exercises BRANDING.
+      # A build with no build args must stay plain Koito; the pulse build exercises BRANDING.
       - name: Build without branding
         run: docker build -t koito-ci-default .
-      - name: Build with spin branding
+      - name: Build with pulse branding
         run: >
-          docker build -t koito-ci-spin
-          --build-arg SITE_TITLE=spin
+          docker build -t koito-ci-pulse
+          --build-arg SITE_TITLE="Koito Pulse"
           --build-arg SOURCE_URL=https://github.com/${{ github.repository }}
-          --build-arg BRANDING=spin
+          --build-arg BRANDING=pulse
           .
       - name: Check served icons and manifest
         run: |
           set -eu
-          for tag in default spin; do
+          for tag in default pulse; do
             docker run -d --name "ci-$tag" -e KOITO_DEFAULT_USERNAME=ci -e KOITO_DEFAULT_PASSWORD=ci-only-password \
               -e KOITO_DISABLE_MUSICBRAINZ=true -p "0:4110" "koito-ci-$tag" >/dev/null
           done
           sleep 10
           port() { docker port "ci-$1" 4110/tcp | head -1 | sed 's/.*://'; }
-          d=$(port default); s=$(port spin)
+          d=$(port default); p=$(port pulse)
           name() { curl -fsS "http://127.0.0.1:$1/site.webmanifest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["name"])'; }
           test "$(name "$d")" = "Koito"
-          test "$(name "$s")" = "spin"
+          test "$(name "$p")" = "Koito Pulse"
           cmp <(curl -fsS "http://127.0.0.1:$d/favicon.svg") client/public/favicon.svg
-          cmp <(curl -fsS "http://127.0.0.1:$s/favicon.svg") branding/spin/public/favicon.svg
-          curl -fsS "http://127.0.0.1:$s/record.svg" >/dev/null
-          curl -fsS "http://127.0.0.1:$s/now" >/dev/null
+          cmp <(curl -fsS "http://127.0.0.1:$p/favicon.svg") branding/pulse/public/favicon.svg
+          cmp <(curl -fsS "http://127.0.0.1:$p/record.svg") branding/pulse/public/record.svg
+          curl -fsS "http://127.0.0.1:$p/now" >/dev/null
           echo "branding checks passed"
 
   publish:
@@ -84,13 +84,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -110,7 +110,7 @@ jobs:
             type=sha,prefix=sha-
 
       - name: Build and push image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: ./Dockerfile
@@ -122,5 +122,6 @@ jobs:
             KOITO_VERSION=${{ startsWith(github.ref, 'refs/tags/v') && steps.meta.outputs.version || 'v0.3.3' }}
             SITE_TITLE=Koito Pulse
             SOURCE_URL=https://github.com/${{ github.repository }}
+            BRANDING=pulse
           cache-from: type=gha
           cache-to: type=gha,mode=max

@@ -21,6 +21,22 @@ export type Theme = {
 export const THEME_KEYS = ["--color"];
 
 export const themes: Record<string, Theme> = {
+  pulse: {
+    bg: "#050812",
+    bgSecondary: "#0f172a",
+    bgTertiary: "#1e293b",
+    fg: "#f1f5f9",
+    fgSecondary: "#94a3b8",
+    fgTertiary: "#64748b",
+    primary: "#00f0ff",
+    primaryDim: "#0ea5e9",
+    accent: "#38bdf8",
+    accentDim: "#0284c7",
+    error: "#ef4444",
+    warning: "#f59e0b",
+    success: "#10b981",
+    info: "#38bdf8",
+  },
   yuu: {
     bg: "#191310",
     bgSecondary: "#231b18",

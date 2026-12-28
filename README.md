@@ -1,13 +1,15 @@
 > [!NOTE]
-> **Koito Pulse (v0.3.3)** is a fork of [Koito](https://github.com/gabehf/koito) (built on [koito-spin](https://github.com/cooperstlogic/koito-spin)), adding a full login-gate UI (`KOITO_LOGIN_GATE=true`) and updated upstream fixes. The original README follows below the line.
+> **Koito Pulse (v0.3.3)** is based on [koito-spin](https://github.com/cooperstlogic/koito-spin), which is based on [Koito](https://github.com/gabehf/koito). The original Koito README follows below the line.
 
 # Koito Pulse
 
-## Why fork
+## What's added in Koito Pulse
 
-Koito is a very good scrobbler and listening-stats site, but upstream has been quiet: one commit (a theme fix on 2026-11-29) since 2026-07-23 (still true on 2026-12-06), no release since v0.3.2, and pull requests waiting without review. spin needed a few changes Koito doesn't support: its own name and icons, a home page that keeps now playing current, and a full-screen now playing page. Working around those from outside (rewriting Koito's pages through a proxy) would have kept getting more complicated, so this fork makes the changes in the code instead.
+- **Login gate UI (`KOITO_LOGIN_GATE=true`).** Setting `KOITO_LOGIN_GATE=true` hides all listening history, stats, and artwork (`/image/*`) behind a themed sign-in screen unless logged in, including direct links to `/listens`, `/rewind`, or artist/album/track pages. Scrobbling (`/apis/listenbrainz/1/*`) and API-key-authenticated requests (`Authorization: Token <key>`) continue working normally.
+- **Latest upstream Koito fixes.** Merges upstream fixes from `gabehf/Koito` on top of `koito-spin`, including Go 1.27 and dependency updates, `started_at` in now-playing data, custom theme reload persistence, bcrypt password truncation, and ListenBrainz float timestamp imports.
+- **Prebuilt multi-arch Docker images.** Automatically published to GitHub Container Registry (`ghcr.io/m1ckyb/koito-pulse:latest` and `:0.3.3`) for `linux/amd64` and `linux/arm64` from the `pulse` branch.
 
-## What's different from Koito v0.3.2
+## Inherited from koito-spin (differences from Koito v0.3.2)
 
 - **Rebrandable at build time.** `SITE_TITLE`, `SOURCE_URL` and `BRANDING` build args set the name in titles and the web app manifest, the footer and About credit ("*name* · a fork of Koito"), the source links, the icons and the 404 page image. With none set, the build is plain Koito, byte for byte. See [`branding/README.md`](branding/README.md).
 - **Now playing stays current.** The home page polls now playing every 15 s and recent listens every 30 s (paused while the tab is hidden), instead of only on page load. Deleting a listen from the Last played card (home, artist, album and track pages) hides only that listen, not others with the same timestamp, and the card reloads and keeps updating afterwards.
@@ -52,23 +54,41 @@ Koito is a very good scrobbler and listening-stats site, but upstream has been q
 
 ## What's changing
 
-- **Going its own way.** This fork now builds what spin needs, including database changes, without staying compatible with upstream. `main` still mirrors upstream Koito and this fork's work is on `spin`, the default branch; upstream changes are merged in when they're worth it.
+- **Branch structure.** `main` mirrors upstream Koito and Koito Pulse's work lives on `pulse`, the default branch; upstream changes are merged in as they land.
 - **Offering changes upstream** where they're generic (the title setting, polling, the update check, the empty top charts on first load, listen rows keyed by track and time, an artist keeping its MusicBrainz ID on a name match, the session cookie's `SameSite`, the anti-framing headers and the non-root config directory), as small, separate commits.
 - **Keeping dependencies current.** Dependabot opens updates; they go through the same PR checks as everything else.
 - **Database changes are allowed.** The fork's migrations live in `db/migrations_sqlite/` numbered from `100_`, so they can't take a number upstream uses next. Each has a working `-- +goose Down`. Back up before running a build that adds one.
 
 ## Using it
 
-There's no published image; build your own:
+Run the prebuilt image with Docker Compose:
 
-```bash
-git clone https://github.com/cooperstlogic/koito-spin && cd koito-spin
-docker build --build-arg SITE_TITLE=yourname --build-arg BRANDING=yourname -t koito-yourname .
+```yaml
+services:
+  koito:
+    image: ghcr.io/m1ckyb/koito-pulse:latest
+    container_name: koito-pulse
+    ports:
+      - "4110:4110"
+    environment:
+      - KOITO_LOGIN_GATE=true
+    volumes:
+      - ./koito:/etc/koito
+    restart: unless-stopped
 ```
 
-Run it exactly like Koito (same environment variables, port and data directory); see the original instructions below and [koito.io](https://koito.io). Branding is documented in [`branding/README.md`](branding/README.md). Leave out the build args for plain Koito with this fork's features.
+**Migrating from original Koito (SQLite v0.2.1+):** Back up your `/etc/koito` folder first, then point `ghcr.io/m1ckyb/koito-pulse:latest` at the same `/etc/koito` volume. The additive SQLite migrations (`100`–`106`) run automatically on startup.
 
-Issues with this fork's changes belong here; anything else about Koito belongs [upstream](https://github.com/gabehf/koito/issues). Koito is by [Gabe Farrell](https://github.com/gabehf) under the [MIT license](LICENSE); this fork keeps that license.
+Or build from source:
+
+```bash
+git clone https://github.com/m1ckyb/koito-pulse && cd koito-pulse
+docker build --build-arg SITE_TITLE="Koito Pulse" --build-arg KOITO_VERSION=v0.3.3 -t koito-pulse .
+```
+
+Run it like Koito (same environment variables, port and data directory); see the original instructions below and [koito.io](https://koito.io). Custom branding is documented in [`branding/README.md`](branding/README.md).
+
+Issues with Koito Pulse belong here; anything else about Koito belongs [upstream](https://github.com/gabehf/koito/issues). Koito is by [Gabe Farrell](https://github.com/gabehf) under the [MIT license](LICENSE), and this fork builds on [koito-spin](https://github.com/cooperstlogic/koito-spin) under the same license.
 
 ---
 
